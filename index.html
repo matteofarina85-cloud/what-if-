@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHAT IF — Il tuo futuro possibile</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: rgba(255,255,255,0.07);
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --text: #e8e4dc;
+    --muted: #6b6872;
+    --accent: #7c5cbf;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND ATMOSPHERE */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(124,92,191,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(10,10,15,1) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(52px, 10vw, 88px);
+    font-weight: 700;
+    line-height: 0.9;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .subtitle {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 440px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+
+  /* FORM AREA */
+  .form-section {
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .input-label {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+    opacity: 0.7;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.8;
+    resize: none;
+    min-height: 180px;
+    transition: border-color 0.3s;
+    outline: none;
+  }
+
+  textarea::placeholder {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  textarea:focus {
+    border-color: rgba(201,168,76,0.3);
+  }
+
+  .char-count {
+    text-align: right;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .btn {
+    width: 100%;
+    margin-top: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    border: none;
+    border-radius: 4px;
+    color: #0a0a0f;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .btn:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 60px 0;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .loading.visible { display: block; }
+
+  .loader-ring {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 24px;
+  }
+
+  .loading-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .loading-phases {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  /* RESULT */
+  .result {
+    display: none;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .result.visible { display: block; }
+
+  .result-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .result-divider::before,
+  .result-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .result-divider span {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  /* IMAGE */
+  .result-image-wrap {
+    position: relative;
+    margin-bottom: 40px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+    aspect-ratio: 16/9;
+  }
+
+  .result-image-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(10,10,15,0.8) 100%);
+    pointer-events: none;
+  }
+
+  .result-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .result-image.loaded { opacity: 1; }
+
+  .image-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-loader-ring {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  /* FUTURE TEXT */
+  .future-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+    margin-bottom: 20px;
+  }
+
+  .future-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 22px);
+    line-height: 1.8;
+    color: var(--text);
+    font-weight: 400;
+    margin-bottom: 48px;
+  }
+
+  .future-text em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  /* RESET */
+  .btn-reset {
+    width: 100%;
+    padding: 16px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover {
+    border-color: rgba(201,168,76,0.3);
+    color: var(--gold);
+  }
+
+  /* ERROR */
+  .error-msg {
+    display: none;
+    background: rgba(255,80,80,0.08);
+    border: 1px solid rgba(255,80,80,0.2);
+    border-radius: 4px;
+    padding: 16px 20px;
+    color: #ff8080;
+    font-size: 14px;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .error-msg.visible { display: block; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 80px;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.4;
+    letter-spacing: 1px;
+  }
+
+  /* CTA NEWSLETTER */
+  .cta-newsletter {
+    margin-top: 48px;
+    padding: 40px;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, rgba(124,92,191,0.05) 100%);
+    text-align: center;
+  }
+
+  .cta-eyebrow {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 12px;
+  }
+
+  .cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .cta-sub {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+
+  .btn-cta {
+    display: inline-block;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    border-radius: 4px;
+    color: #0a0a0f;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .btn-cta:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <p class="eyebrow">Un esperimento di futuro</p>
+    <h1>WHAT <em>IF</em></h1>
+    <p class="subtitle">Scrivi la tua storia. Le tue ansie. Quello che ti spaventa.<br>Lascia che il futuro ti risponda.</p>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-section" id="formSection">
+    <label class="input-label" for="storyInput">La tua storia</label>
+    <textarea 
+      id="storyInput" 
+      placeholder="Ho 38 anni e sento che la mia vita non sta andando dove speravo. Ho paura di non fare mai qualcosa di vero, qualcosa che conti davvero..."
+      maxlength="1000"
+    ></textarea>
+    <div class="char-count"><span id="charCount">0</span> / 1000</div>
+    <button class="btn" id="generateBtn" onclick="generate()">Scopri il tuo futuro possibile</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loadingSection">
+    <div class="loader-ring"></div>
+    <p class="loading-text">Sto leggendo la tua storia...</p>
+    <p class="loading-phases" id="loadingPhase">Elaborazione in corso</p>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result" id="resultSection">
+    <div class="result-divider"><span>Il tuo futuro possibile</span></div>
+    
+    <div class="result-image-wrap">
+      <div class="image-loader" id="imageLoader">
+        <div class="image-loader-ring"></div>
+      </div>
+      <img class="result-image" id="resultImage" alt="Il tuo futuro" />
+    </div>
+
+    <p class="future-label">Una storia possibile</p>
+    <div class="future-text" id="futureText"></div>
+
+    <button class="btn-reset" onclick="reset()">↩ Racconta un'altra storia</button>
+
+    <div class="cta-newsletter">
+      <p class="cta-eyebrow">☕ ogni lunedì mattina</p>
+      <h3 class="cta-title">Il Caffè del Lunedì Mattina</h3>
+      <p class="cta-sub">Storie, riflessioni e strumenti per costruire il tuo futuro reale.<br>Scritto da uno come te.</p>
+      <a class="btn-cta" href="https://uno-come-voi.com" target="_blank">Iscriviti gratis →</a>
+    </div>
+
+  </div>
+
+  <div class="footer">uno-come-voi.com &nbsp;·&nbsp; What If</div>
+
+</div>
+
+<script>
+const textarea = document.getElementById('storyInput');
+const charCount = document.getElementById('charCount');
+const generateBtn = document.getElementById('generateBtn');
+const formSection = document.getElementById('formSection');
+const loadingSection = document.getElementById('loadingSection');
+const resultSection = document.getElementById('resultSection');
+const futureText = document.getElementById('futureText');
+const resultImage = document.getElementById('resultImage');
+const imageLoader = document.getElementById('imageLoader');
+const errorMsg = document.getElementById('errorMsg');
+const loadingPhase = document.getElementById('loadingPhase');
+
+textarea.addEventListener('input', () => {
+  charCount.textContent = textarea.value.length;
+  generateBtn.disabled = textarea.value.trim().length < 20;
+});
+
+generateBtn.disabled = true;
+
+const phases = [
+  "Sto leggendo la tua storia...",
+  "Sto immaginando il tuo futuro...",
+  "Sto costruendo le parole giuste...",
+  "Quasi pronto..."
+];
+
+async function generate() {
+  const story = textarea.value.trim();
+  if (story.length < 20) return;
+
+  // Show loading
+  formSection.style.display = 'none';
+  loadingSection.classList.add('visible');
+  errorMsg.classList.remove('visible');
+
+  // Cycle loading phases
+  let phaseIdx = 0;
+  document.querySelector('.loading-text').textContent = phases[0];
+  const phaseInterval = setInterval(() => {
+    phaseIdx = (phaseIdx + 1) % phases.length;
+    document.querySelector('.loading-text').textContent = phases[phaseIdx];
+  }, 2500);
+
+  try {
+    // Call Claude API
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: `Sei un narratore empatico e poetico. 
+Il tuo compito è leggere la storia/ansia di una persona e restituire DUE cose in formato JSON:
+1. "futuro": un testo narrativo di 150-200 parole in italiano che immagina un futuro possibile e realistico per quella persona. Non promesse vuote. Non retorica da coach. Una visione concreta, calda, umana. Usa frasi brevi. Usa il "tu". Parla direttamente alla persona. Puoi includere dettagli specifici tratti dalla loro storia. Il tono è quello di un amico saggio, non di uno psicologo.
+2. "imagePrompt": un prompt in inglese di 20-30 parole per generare un'immagine evocativa e poetica che rappresenti quel futuro. Stile: fotografia cinematografica, luce calda, profondità, speranza. MAI persone riconoscibili. MAI testo nell'immagine.
+
+Rispondi SOLO con JSON valido, nessun altro testo:
+{"futuro": "...", "imagePrompt": "..."}`,
+        messages: [{ role: "user", content: `La mia storia: ${story}` }]
+      })
+    });
+
+    const data = await response.json();
+    const content = data.content[0].text;
+    
+    // Parse JSON
+    const clean = content.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    clearInterval(phaseInterval);
+
+    // Show result
+    loadingSection.classList.remove('visible');
+    resultSection.classList.add('visible');
+
+    // Render future text with typewriter effect
+    renderText(parsed.futuro);
+
+    // Load image from Pollinations
+    const encodedPrompt = encodeURIComponent(parsed.imagePrompt + ", cinematic photography, warm golden light, hopeful, 16:9, no text, no people");
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1280&height=720&nologo=true&seed=${Date.now()}`;
+    
+    resultImage.src = imageUrl;
+    resultImage.onload = () => {
+      resultImage.classList.add('loaded');
+      imageLoader.style.display = 'none';
+    };
+    resultImage.onerror = () => {
+      imageLoader.style.display = 'none';
+      resultImage.parentElement.style.display = 'none';
+    };
+
+  } catch (err) {
+    clearInterval(phaseInterval);
+    loadingSection.classList.remove('visible');
+    formSection.style.display = 'block';
+    errorMsg.textContent = "Qualcosa è andato storto. Riprova tra qualche secondo.";
+    errorMsg.classList.add('visible');
+    console.error(err);
+  }
+}
+
+function renderText(text) {
+  // Convert line breaks and add italic to emphasized parts
+  const formatted = text
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>');
+  futureText.innerHTML = `<p>${formatted}</p>`;
+}
+
+function reset() {
+  resultSection.classList.remove('visible');
+  resultImage.classList.remove('loaded');
+  resultImage.src = '';
+  imageLoader.style.display = 'flex';
+  futureText.innerHTML = '';
+  textarea.value = '';
+  charCount.textContent = '0';
+  generateBtn.disabled = true;
+  formSection.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
